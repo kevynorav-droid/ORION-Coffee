@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Órdenes de Café - Barra</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f4f1ea;
+            padding: 10px;
+            padding-bottom: 85px;
+        }
+
+        .contenedor {
+            max-width: 650px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #3b2d23;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        header {
+            background-color: #2c2119;
+            color: #ffffff;
+            text-align: center;
+            padding: 12px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .tabs-container {
+            display: flex;
+            overflow-x: auto;
+            background-color: #1f1712;
+            padding: 6px 6px 0 6px;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .tab {
+            background-color: #4a392d;
+            color: #d8cfc6;
+            padding: 8px 12px;
+            border-radius: 6px 6px 0 0;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            border: 1px solid #3b2d23;
+            border-bottom: none;
+        }
+
+        .tab.activa {
+            background-color: #eee8df;
+            color: #1f1712;
+        }
+
+        .tab-badge {
+            background-color: #d97706;
+            color: #ffffff;
+            font-size: 0.75rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+        }
+
+        .btn-nueva-orden {
+            background-color: #2e6f40;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            margin-bottom: 4px;
+        }
+
+        .cliente-info {
+            background-color: #eee8df;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #c7bcb0;
+        }
+        .cliente-info input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #b8aca0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: white;
+            color: #2b1d12;
+        }
+
+        .resumen-ticket {
+            background-color: #faf8f5;
+            border-bottom: 2px solid #3b2d23;
+            padding: 8px 10px;
+            display: none;
+        }
+
+        .resumen-ticket.visible {
+            display: block;
+        }
+
+        .resumen-titulo {
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: #5c4938;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .resumen-lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .ticket-item {
+            background-color: #ffffff;
+            border: 1px solid #c7bcb0;
+            border-left: 4px solid #2c2119;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            color: #1f1712;
+        }
+
+        .ticket-item strong {
+            color: #b45309;
+            margin-right: 3px;
+        }
+
+        .seccion-titulo {
+            background-color: #2c2119;
+            color: #f3d299;
+            font-weight: bold;
+            padding: 9px 10px;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            border-top: 2px solid #1f1712;
+        }
+
+        .acordeon-grupo {
+            border-bottom: 1px solid #d1c7bd;
+        }
+
+        .acordeon-btn {
+            width: 100%;
+            border: none;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: filter 0.15s;
+        }
+
+        .acordeon-btn:active {
+            filter: brightness(0.93);
+        }
+
+        .cat-clasicos { background-color: #eef3f8; color: #1b365d; border-left: 7px solid #1b365d; }
+        .cat-cappuccinos { background-color: #f9efed; color: #8c2d19; border-left: 7px solid #8c2d19; }
+        .cat-lattes { background-color: #fbf5e6; color: #7a5200; border-left: 7px solid #b57c00; }
+        .cat-mokas { background-color: #f3eff7; color: #4a235a; border-left: 7px solid #5b2c6f; }
+        .cat-chocolates { background-color: #edf5f0; color: #1e4d2b; border-left: 7px solid #235c33; }
+        .cat-especiales { background-color: #ebf5f5; color: #0e4d54; border-left: 7px solid #0e5a63; }
+        .acordeon-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cat-badge {
+            background-color: #1f1712;
+            color: #ffffff;
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .acordeon-contenido {
+            display: none;
+            background-color: #ffffff;
+            border-top: 1px solid #d1c7bd;
+        }
+
+        .acordeon-contenido.abierto {
+            display: block;
+        }
+
+        .tabla-header {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            background-color: #eae3dc;
+            color: #2b1d12;
+            font-weight: bold;
+            font-size: 0.78rem;
+            padding: 6px 10px;
+            border-bottom: 1px solid #c7bcb0;
+            text-align: center;
+        }
+
+        .tabla-header.delrio-header {
+            grid-template-columns: 1.2fr 1fr 1fr 1fr;
+        }
+
+        .tabla-header div:first-child {
+            text-align: left;
+        }
+
+        .fila {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            align-items: center;
+            border-bottom: 1px solid #e6dfd7;
+            min-height: 48px;
+        }
+
+        .fila.fila-delrio {
+            grid-template-columns: 1.2fr 1fr 1fr 1fr;
+        }
+
+        .sabor {
+            background-color: #ffffff;
+            color: #222222;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            border-right: 1px solid #e0d6c8;
+        }
+
+        .fila.activa .sabor {
+            background-color: #fff6e0;
+            font-weight: bold;
+            color: #1f1712;
+        }
+
+        .stepper-box {
+            background-color: #f9f7f2;
+            padding: 4px 2px;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            border-right: 1px solid #ece5dd;
+        }
+
+        .stepper-box:last-child {
+            border-right: none;
+        }
+
+        .btn-step {
+            width: 28px;
+            height: 32px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .btn-menos {
+            background-color: #e2d9ce;
+            color: #3b2d23;
+        }
+
+        .btn-menos:active {
+            background-color: #cbbba8;
+        }
+        .btn-mas {
+            background-color: #2e6f40;
+            color: #ffffff;
+        }
+
+        .btn-mas:active {
+            background-color: #1f4d2c;
+        }
+
+        .valor-step {
+            min-width: 20px;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #1f1712;
+        }
+
+        .valor-step.cero {
+            color: #a3988c;
+            font-weight: normal;
+        }
+
+        .fila-delrio .btn-step {
+            width: 23px;
+            height: 30px;
+            font-size: 1rem;
+        }
+
+        .fila-delrio .valor-step {
+            min-width: 16px;
+            font-size: 0.85rem;
+        }
+
+        .fila-delrio .stepper-box {
+            gap: 2px;
+            padding: 4px 1px;
+        }
+
+        .barra-inferior {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c2119;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .btn-reporte {
+            background-color: #eee8df;
+            color: #1f1712;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-entregar {
+            background-color: #a93226;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .modal-fondo {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-fondo.abierto {
+            display: flex;
+        }
+
+        .modal-caja {
+            background: #ffffff;
+            border: 2px solid #2c2119;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: #2c2119;
+            color: #f3d299;
+            padding: 12px 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 15px;
+            max-height: 60vh;
+            overflow-y: auto;
+            color: #1f1712;
+            font-size: 0.95rem;
+        }
+
+        .reporte-grupo {
+            margin-bottom: 12px;
+        }
+
+        .reporte-subtitulo {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #6e5846;
+            border-bottom: 1px solid #d1c7bd;
+            padding-bottom: 3px;
+            margin-bottom: 6px;
+        }
+
+        .reporte-linea {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px dashed #ece5dd;
+        }
+
+        .btn-cerrar-modal {
+            width: 100%;
+            background: #2c2119;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <header>ÓRDENES DE CAFÉ</header>
+    <div class="tabs-container" id="tabs-container"></div>
+    <div class="cliente-info">
+        <span style="font-size: 0.85rem; font-weight: bold; color: #3b2d23;">Nota/Cliente:</span>
+        <input type="text" id="nombre-cliente" placeholder="Ej. Gorra roja / Línea 4..." oninput="cambiarNombreCliente(this.value)">
+    </div>
+
+    <div class="resumen-ticket" id="resumen-ticket">
+        <div class="resumen-titulo">Ticket de esta orden:</div>
+        <div class="resumen-lista" id="resumen-lista"></div>
+    </div>
+
+    <div class="seccion-titulo">CAFÉS NESCAFÉ</div>
+    <div id="lista-nescafe"></div>
+
+    <div class="seccion-titulo">CAFÉS DEL RÍO</div>
+    <div id="lista-delrio"></div>
+</div>
+
+<div class="barra-inferior">
+    <button class="btn-reporte" onclick="abrirReporte()">Reporte de Orden</button>
+    <button class="btn-entregar" onclick="cerrarOrdenActual()">Entregado</button>
+</div>
+
+<div class="modal-fondo" id="modal-reporte" onclick="if(event.target === this) cerrarReporte()">
+    <div class="modal-caja">
+        <div class="modal-header">
+            <span id="reporte-titulo">Orden</span>
+            <span id="reporte-total">0 cafés</span>
+        </div>
+        <div class="modal-body" id="reporte-contenido"></div>
+        <button class="btn-cerrar-modal" onclick="cerrarReporte()">Cerrar</button>
+    </div>
+</div>
+<script>
+    const cafesNescafe = [
+        { id: "n1", cat: "Clásicos", sabor: "Espresso" },
+        { id: "n2", cat: "Clásicos", sabor: "Americano" },
+        { id: "n3", cat: "Clásicos", sabor: "Café con leche" },
+        { id: "n4", cat: "Cappuccinos", sabor: "Cappuccino" },
+        { id: "n5", cat: "Cappuccinos", sabor: "Cappuccino vainilla" },
+        { id: "n6", cat: "Lattes", sabor: "Latte" },
+        { id: "n7", cat: "Lattes", sabor: "Latte vainilla" },
+        { id: "n8", cat: "Mokas", sabor: "Mokaccino" },
+        { id: "n9", cat: "Mokas", sabor: "Moka canela" },
+        { id: "n10", cat: "Mokas", sabor: "Chocovainilla" },
+        { id: "n11", cat: "Chocolates", sabor: "Abuelita" },
+        { id: "n12", cat: "Chocolates", sabor: "Kit Kat" }
+    ];
+
+    const cafesDelRio = [
+        { id: "d1", cat: "Cappuccinos", sabor: "Cappuccino original" },
+        { id: "d2", cat: "Cappuccinos", sabor: "Cappuccino vainilla" },
+        { id: "d3", cat: "Chocolates", sabor: "Chocolate caliente" },
+        { id: "d4", cat: "Especiales", sabor: "Black Cherry" },
+        { id: "d5", cat: "Especiales", sabor: "Mazapán" }
+    ];
+
+    const coloresCat = {
+        "Clásicos": "cat-clasicos",
+        "Cappuccinos": "cat-cappuccinos",
+        "Lattes": "cat-lattes",
+        "Mokas": "cat-mokas",
+        "Chocolates": "cat-chocolates",
+        "Especiales": "cat-especiales"
+    };
+
+    const tamanos = ['chico', 'mediano', 'grande'];
+    const nombresTamanos = { chico: 'Chico', mediano: 'Mediano', grande: 'Grande' };
+
+    let contadorOrdenes = 1;
+    let ordenes = [{ id: 1, nombre: "Cliente 1", items: {} }];
+    let ordenActivaId = 1;
+    let categoriaAbierta = null;
+
+    function inicializarTabla() {
+        renderizarSeccion('lista-nescafe', cafesNescafe, false, 'nescafe');
+        renderizarSeccion('lista-delrio', cafesDelRio, true, 'delrio');
+    }
+
+    function renderizarSeccion(contenedorId, lista, esDelRio, prefijo) {
+        const contenedor = document.getElementById(contenedorId);
+        const categorias = [...new Set(lista.map(item => item.cat))];
+
+        categorias.forEach(cat => {
+            const catId = `${prefijo}-${cat.toLowerCase()}`;
+            const grupo = document.createElement('div');
+            grupo.className = 'acordeon-grupo';
+            const claseColor = coloresCat[cat] || 'cat-clasicos';
+
+            const btn = document.createElement('button');
+            btn.className = `acordeon-btn ${claseColor}`;
+            btn.onclick = () => toggleCategoria(catId);
+            btn.innerHTML = `
+                <div class="acordeon-info">
+                    <span>${cat}</span>
+                    <span class="cat-badge" id="badge-${catId}" style="display: none;">0</span>
+                </div>
+                <span id="icono-${catId}">▼</span>
+            `;
+
+            const contenido = document.createElement('div');
+            contenido.className = 'acordeon-contenido';
+            contenido.id = `contenido-${catId}`;
+
+            const header = document.createElement('div');
+            header.className = esDelRio ? 'tabla-header delrio-header' : 'tabla-header';
+            header.innerHTML = esDelRio
+                ? '<div>Sabor</div><div>Chico</div><div>Mediano</div><div>Grande</div>'
+                : '<div>Sabor</div><div>Cantidad</div>';
+            contenido.appendChild(header);
+
+            const itemsCat = lista.filter(item => item.cat === cat);
+            itemsCat.forEach(item => {
+                contenido.appendChild(crearFila(item, esDelRio));
+            });
+
+            grupo.appendChild(btn);
+            grupo.appendChild(contenido);
+            contenedor.appendChild(grupo);
+        });
+    }
+
+    function toggleCategoria(catId) {
+        const yaEstabaAbierta = (categoriaAbierta === catId);
+
+        document.querySelectorAll('.acordeon-contenido').forEach(el => el.classList.remove('abierto'));
+        document.querySelectorAll('[id^="icono-"]').forEach(el => el.textContent = '▼');
+
+        if (!yaEstabaAbierta) {
+            document.getElementById(`contenido-${catId}`).classList.add('abierto');
+            document.getElementById(`icono-${catId}`).textContent = '▲';
+            categoriaAbierta = catId;
+        } else {
+            categoriaAbierta = null;
+        }
+    }
+
+    function crearStepperHTML(cafeId, tamano) {
+        return `
+            <div class="stepper-box">
+                <button class="btn-step btn-menos" onclick="modificarCantidad('${cafeId}', '${tamano}', -1)">-</button>
+                <span class="valor-step cero" id="val-${cafeId}-${tamano}">0</span>
+                <button class="btn-step btn-mas" onclick="modificarCantidad('${cafeId}', '${tamano}', 1)">+</button>
+            </div>`;
+    }
+
+    function crearFila(item, esDelRio) {
+        const fila = document.createElement('div');
+        fila.className = esDelRio ? 'fila fila-delrio' : 'fila';
+        fila.id = `fila-${item.id}`;
+        
+        let controlesHTML = '';
+        if (esDelRio) {
+            tamanos.forEach(tam => {
+                controlesHTML += crearStepperHTML(item.id, tam);
+            });
+        } else {
+            controlesHTML = crearStepperHTML(item.id, 'estandar');
+        }
+
+        fila.innerHTML = `
+            <div class="sabor">${item.sabor}</div>
+            ${controlesHTML}`;
+        return fila;
+    }
+
+    function renderizarTabs() {
+        const container = document.getElementById('tabs-container');
+        container.innerHTML = '';
+
+        ordenes.forEach(orden => {
+            const totalOrden = calcularTotalOrden(orden);
+            const tab = document.createElement('div');
+            tab.className = `tab ${orden.id === ordenActivaId ? 'activa' : ''}`;
+            tab.onclick = () => cambiarOrden(orden.id);
+            
+            const badge = totalOrden > 0 ? `<span class="tab-badge">${totalOrden}</span>` : '';
+            tab.innerHTML = `<span>${orden.nombre}</span>${badge}`;
+            container.appendChild(tab);
+        });
+
+        const btnNuevo = document.createElement('button');
+        btnNuevo.className = 'btn-nueva-orden';
+        btnNuevo.textContent = '+ Nuevo';
+        btnNuevo.onclick = crearNuevaOrden;
+        container.appendChild(btnNuevo);
+    }
+
+    function crearNuevaOrden() {
+        contadorOrdenes++;
+        const nueva = { id: contadorOrdenes, nombre: `Cliente ${contadorOrdenes}`, items: {} };
+        ordenes.push(nueva);
+        cambiarOrden(nueva.id);
+    }
+
+    function cambiarOrden(id) {
+        ordenActivaId = id;
+        const orden = ordenes.find(o => o.id === id);
+
+        const inputNombre = document.getElementById('nombre-cliente');
+        inputNombre.value = orden.nombre.startsWith("Cliente ") ? "" : orden.nombre;
+
+        cafesNescafe.forEach(cafe => {
+            const cant = orden.items[`${cafe.id}_estandar`] || 0;
+            actualizarVisualStepper(cafe.id, 'estandar', cant);
+            const fila = document.getElementById(`fila-${cafe.id}`);
+            if (cant > 0) fila.classList.add('activa');
+            else fila.classList.remove('activa');
+        });
+
+        cafesDelRio.forEach(cafe => {
+            const fila = document.getElementById(`fila-${cafe.id}`);
+            let tieneCantidad = false;
+
+            tamanos.forEach(tam => {
+                const cant = orden.items[`${cafe.id}_${tam}`] || 0;
+                actualizarVisualStepper(cafe.id, tam, cant);
+                if (cant > 0) tieneCantidad = true;
+            });
+
+            if (tieneCantidad) fila.classList.add('activa');
+            else fila.classList.remove('activa');
+        });
+        renderizarTabs();
+        actualizarBadgesCategorias();
+        actualizarResumenTicket();
+    }
+
+    function actualizarVisualStepper(cafeId, tamano, cantidad) {
+        const span = document.getElementById(`val-${cafeId}-${tamano}`);
+        if (!span) return;
+        span.textContent = cantidad;
+        if (cantidad > 0) span.classList.remove('cero');
+        else span.classList.add('cero');
+    }
+
+    function cambiarNombreCliente(texto) {
+        const orden = ordenes.find(o => o.id === ordenActivaId);
+        orden.nombre = texto.trim() !== '' ? texto.trim() : `Cliente ${orden.id}`;
+        renderizarTabs();
+    }
+
+    function modificarCantidad(cafeId, tamano, delta) {
+        const orden = ordenes.find(o => o.id === ordenActivaId);
+        const clave = `${cafeId}_${tamano}`;
+        const actual = orden.items[clave] || 0;
+        const nuevo = Math.max(0, actual + delta);
+
+        if (nuevo > 0) {
+            orden.items[clave] = nuevo;
+        } else {
+            delete orden.items[clave];
+        }
+
+        actualizarVisualStepper(cafeId, tamano, nuevo);
+
+        const fila = document.getElementById(`fila-${cafeId}`);
+        const clavesDelCafe = ['estandar', ...tamanos].map(t => `${cafeId}_${t}`);
+        const tieneAlguno = clavesDelCafe.some(k => (orden.items[k] || 0) > 0);
+        
+        if (tieneAlguno) fila.classList.add('activa');
+        else fila.classList.remove('activa');
+
+        renderizarTabs();
+        actualizarBadgesCategorias();
+        actualizarResumenTicket();
+    }
+
+    function actualizarResumenTicket() {
+        const orden = ordenes.find(o => o.id === ordenActivaId);
+        const contenedorTicket = document.getElementById('resumen-ticket');
+        const listaTicket = document.getElementById('resumen-lista');
+        listaTicket.innerHTML = '';
+
+        let hayItems = false;
+
+        cafesNescafe.forEach(cafe => {
+            const cant = orden.items[`${cafe.id}_estandar`] || 0;
+            if (cant > 0) {
+                hayItems = true;
+                const tag = document.createElement('div');
+                tag.className = 'ticket-item';
+                tag.innerHTML = `<strong>${cant}x</strong> ${cafe.sabor}`;
+                listaTicket.appendChild(tag);
+            }
+        });
+
+        cafesDelRio.forEach(cafe => {
+            tamanos.forEach(tam => {
+                const cant = orden.items[`${cafe.id}_${tam}`] || 0;
+                if (cant > 0) {
+                    hayItems = true;
+                    const tag = document.createElement('div');
+                    tag.className = 'ticket-item';
+                    tag.innerHTML = `<strong>${cant}x</strong> ${cafe.sabor} (${nombresTamanos[tam]})`;
+                    listaTicket.appendChild(tag);
+                }
+            });
+        });
+
+        if (hayItems) contenedorTicket.classList.add('visible');
+        else contenedorTicket.classList.remove('visible');
+    }
+
+    function calcularTotalOrden(orden) {
+        return Object.values(orden.items).reduce((acc, val) => acc + val, 0);
+    }
+
+    function abrirReporte() {
+        const orden = ordenes.find(o => o.id === ordenActivaId);
+        document.getElementById('reporte-titulo').textContent = orden.nombre;
+        document.getElementById('reporte-total').textContent = `${calcularTotalOrden(orden)} cafés`;
+
+        const contenedor = document.getElementById('reporte-contenido');
+        let htmlNescafe = '';
+        let htmlDelRio = '';
+
+        cafesNescafe.forEach(cafe => {
+            const cant = orden.items[`${cafe.id}_estandar`] || 0;
+            if (cant > 0) {
+                htmlNescafe += `<div class="reporte-linea"><span>${cafe.sabor}</span><strong>${cant}</strong></div>`;
+            }
+        });
+
+        cafesDelRio.forEach(cafe => {
+            tamanos.forEach(tam => {
+                const cant = orden.items[`${cafe.id}_${tam}`] || 0;
+                if (cant > 0) {
+                    htmlDelRio += `<div class="reporte-linea"><span>${cafe.sabor} (${nombresTamanos[tam]})</span><strong>${cant}</strong></div>`;
+                }
+            });
+        });
+
+        let htmlFinal = '';
+        if (htmlNescafe) {
+            htmlFinal += `<div class="reporte-grupo"><div class="reporte-subtitulo">CAFÉS NESCAFÉ</div>${htmlNescafe}</div>`;
+        }
+        if (htmlDelRio) {
+            htmlFinal += `<div class="reporte-grupo"><div class="reporte-subtitulo">CAFÉS DEL RÍO</div>${htmlDelRio}</div>`;
+        }
+
+        contenedor.innerHTML = htmlFinal || '<p style="text-align:center; color:#777;">Aún no agregas cafés a esta orden.</p>';
+        document.getElementById('modal-reporte').classList.add('abierto');
+    }
+
+    function cerrarReporte() {
+        document.getElementById('modal-reporte').classList.remove('abierto');
+    }
+
+    function cerrarOrdenActual() {
+        if (ordenes.length === 1) {
+            contadorOrdenes = 1;
+            ordenes = [{ id: 1, nombre: "Cliente 1", items: {} }];
+            cambiarOrden(1);
+        } else {
+            ordenes = ordenes.filter(o => o.id !== ordenActivaId);
+            cambiarOrden(ordenes[ordenes.length - 1].id);
+        }
+    }
+
+    inicializarTabla();
+    cambiarOrden(1);
+</script>
+
+</body>
+</html>
